@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英雄多赛益：南宁抗争完整史料库</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Ma+Shan+Zheng&display=swap');
+
+        :root {
+            --tribal-red: #922B21;
+            --forest-deep: #1A3C34;
+            --bamboo-gold: #D4AC0D;
+            --earth-clay: #F5E6D3;
+            --woven-bg: #E5D3B3;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background-color: var(--earth-clay);
+            background-image: 
+                linear-gradient(45deg, rgba(146, 43, 33, 0.05) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(146, 43, 33, 0.05) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(146, 43, 33, 0.05) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(146, 43, 33, 0.05) 75%);
+            background-size: 50px 50px;
+            color: var(--forest-deep);
+        }
+
+        .page-container {
+            width: 95%;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .tribal-header {
+            background: linear-gradient(to bottom, var(--forest-deep), #264D43);
+            border-bottom: 10px solid var(--tribal-red);
+            padding: 6rem 2rem;
+        }
+
+        .tribal-card {
+            background: #FFF9F0;
+            border: 4px solid var(--tribal-red);
+            position: relative;
+            box-shadow: 15px 15px 0px rgba(146, 43, 33, 0.15);
+            margin-bottom: 5rem;
+        }
+
+        .tribal-card::before {
+            content: "";
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border: 2px solid var(--bamboo-gold);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 字体大屏幕优化 */
+        .text-hero-body { font-size: 2rem; line-height: 1.7; }
+        .text-hero-title { font-size: 4rem; }
+        .text-hero-subtitle { font-size: 2.5rem; }
+        
+        /* 评估框样式 */
+        .quiz-container {
+            display: none;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .quiz-container.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .quiz-box {
+            background: var(--forest-deep);
+            color: var(--earth-clay);
+            border-radius: 15px;
+            padding: 3rem;
+            margin-top: 2rem;
+            border-left: 12px solid var(--bamboo-gold);
+        }
+
+        .btn-quiz {
+            padding: 1.2rem 3.5rem;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.8rem;
+            transition: all 0.2s;
+            border: 3px solid transparent;
+        }
+
+        .btn-true { background: #27AE60; color: white; }
+        .btn-false { background: #C0392B; color: white; }
+        
+        .feedback {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 2rem;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 2rem;
+            text-align: center;
+            border: 4px solid transparent;
+        }
+
+        .feedback.correct { background: #D4EFDF; color: #145A32; display: block; border-color: #27AE60; }
+        .feedback.wrong { background: #FADBD8; color: #78281F; display: block; border-color: #C0392B; }
+
+        .chart-container {
+            position: relative;
+            height: 500px;
+            width: 100%;
+        }
+
+        #master-unlock-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            z-index: 100;
+            background: var(--tribal-red);
+            color: white;
+            padding: 1.8rem 4rem;
+            border-radius: 80px;
+            font-weight: bold;
+            font-size: 1.8rem;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            border: 4px solid var(--bamboo-gold);
+            cursor: pointer;
+        }
+
+        .keyword-tag {
+            background: white;
+            padding: 0.8rem 2rem;
+            border-radius: 10px;
+            box-shadow: 6px 6px 0px var(--tribal-red);
+            font-size: 1.6rem;
+            font-weight: bold;
+            border: 2px solid #ddd;
+            margin-right: 1rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .highlight-red { color: var(--tribal-red); font-weight: 900; }
+    </style>
+</head>
+<body class="pb-60">
+
+    <button id="master-unlock-btn" onclick="unlockQuizzes()">
+        🔓 开启智慧试炼 (学生评估)
+    </button>
+
+    <header class="tribal-header text-[#F5E6D3] text-center shadow-2xl">
+        <h1 class="text-8xl md:text-9xl mb-8" style="font-family: 'Ma Shan Zheng', cursive;">多赛益：南宁战魂</h1>
+        <p class="tracking-[1em] text-3xl md:text-5xl opacity-90 uppercase font-black">全资料互动教学档案库</p>
+    </header>
+
+    <main class="page-container mt-24 space-y-32">
+
+        <!-- 1. 英雄背景 -->
+        <section class="tribal-card p-16 rounded-2xl">
+            <h2 class="text-hero-title font-black text-red-800 mb-12 flex items-center">
+                <span class="mr-8">🏹</span> 英雄档案 (Profil Tokoh)
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
+                <div class="text-hero-body">
+                    <p class="mb-10 italic border-l-8 border-red-800 pl-6">
+                        “南宁的主权不容侵犯，我们绝不向外人低头。”
+                    </p>
+                    <ul class="space-y-6">
+                        <li><strong>姓名：</strong> 多赛益 (Dol Said) / 阿都沙益奥马</li>
+                        <li><strong>职位：</strong> 南宁 (Naning) 第九任酋长 (Penghulu Ke-9)</li>
+                        <li><strong>出身：</strong> 1773年出生，塞梅伦岗 (Semelenggang) 部落</li>
+                        <li><strong>地位：</strong> 捍卫国家主权的杰出地方英雄</li>
+                    </ul>
+                </div>
+                <div class="bg-[#E5D3B3] p-10 rounded-2xl border-6 border-dashed border-[#922B21]">
+                    <p class="font-bold text-3xl text-red-900 mb-8 underline">核心词汇认读 (识字练习)：</p>
+                    <div class="flex flex-wrap">
+                        <span class="keyword-tag">南宁 (Naning)</span>
+                        <span class="keyword-tag">阿都沙益奥马</span>
+                        <span class="keyword-tag">酋长 (Penghulu)</span>
+                        <span class="keyword-tag">塞梅伦岗 (Semelenggang)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quiz-1" class="quiz-container">
+                <div class="quiz-box">
+                    <p class="mb-10 font-bold text-4xl italic">“智慧试炼一：多赛益在南宁是排行第几任的酋长？”</p>
+                    <div class="flex gap-10">
+                        <button onclick="checkQuiz(1, 'ke9')" class="btn-quiz btn-true">第九任 (Betul)</button>
+                        <button onclick="checkQuiz(1, 'ke10')" class="btn-quiz btn-false">第十任 (Salah)</button>
+                    </div>
+                    <div id="feedback-1" class="feedback"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 抗争原因 (包含1/10税收资料) -->
+        <section class="tribal-card p-16 rounded-2xl">
+            <h2 class="text-hero-title font-black text-red-800 mb-12 flex items-center">
+                <span class="mr-8">🪵</span> 抗争之因 (Sebab Penentangan)
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
+                <div class="text-hero-body">
+                    <div class="space-y-10">
+                        <div class="p-8 bg-red-50 border-r-8 border-red-800">
+                            <h4 class="font-black text-3xl mb-4">1. 拒绝领土主张</h4>
+                            <p>英国人声称南宁是他们的殖民地，但多赛益坚称南宁是一个独立的主权实体。</p>
+                        </div>
+                        <div class="p-8 bg-amber-50 border-r-8 border-amber-600">
+                            <h4 class="font-black text-3xl mb-4">2. 拒绝缴纳税收 (1/10)</h4>
+                            <p>英国强制要求南宁每年上缴 <span class="highlight-red">十分之一</span> 的农产品作为税收。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="taxChart"></canvas>
+                </div>
+            </div>
+
+            <div id="quiz-2" class="quiz-container">
+                <div class="quiz-box">
+                    <p class="mb-10 font-bold text-4xl italic">“智慧试炼二：英国人要求南宁缴纳多少比例的税收？”</p>
+                    <div class="flex gap-10">
+                        <button onclick="checkQuiz(2, '1/10')" class="btn-quiz btn-true">1/10 (十分之一)</button>
+                        <button onclick="checkQuiz(2, '1/2')" class="btn-quiz btn-false">1/2 (二分之一)</button>
+                    </div>
+                    <div id="feedback-2" class="feedback"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 战争事件 (包含详细盟友名单和对比图) -->
+        <section class="tribal-card p-16 rounded-2xl">
+            <h2 class="text-hero-title font-black text-red-800 mb-12 flex items-center">
+                <span class="mr-8">🥁</span> 抗争大事记 (Peristiwa)
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 mb-16">
+                <div class="space-y-16 text-hero-body">
+                    <div class="border-l-12 border-green-700 pl-10 relative">
+                        <div class="absolute -left-[22px] top-0 w-10 h-10 bg-green-700 rounded-full"></div>
+                        <h3 class="text-hero-subtitle font-black text-green-900 mb-4">1831年：首战告捷 (胜利)</h3>
+                        <p class="mb-6">多赛益获得强大援军：<span class="font-bold underline">林茂 (Rembau)</span>、<span class="font-bold underline">神安池 (Seri Menanti)</span>、<span class="font-bold underline">双溪乌绒 (Sungai Ujong)</span>、<span class="font-bold underline">柔河 (Johol)</span> 及 <span class="font-bold underline">麻坡 (Muar)</span>。</p>
+                        <p class="text-green-800 font-bold">结果：成功击退由威利少校 (Major Willie) 领军的 150 名英军。</p>
+                    </div>
+                    <div class="border-l-12 border-gray-400 pl-10 relative">
+                        <div class="absolute -left-[22px] top-0 w-10 h-10 bg-gray-400 rounded-full"></div>
+                        <h3 class="text-hero-subtitle font-black text-gray-700 mb-4">1832年：盟友背叛 (沦陷)</h3>
+                        <p class="mb-6">英国卷土重来。林茂等盟友在英方诱导下倒戈，协助英军进攻。1200名英军攻占南宁。</p>
+                        <p class="text-red-700 font-bold">结果：多赛益被迫撤离南宁，后向英方投降。</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="supportChart"></canvas>
+                </div>
+            </div>
+
+            <div id="quiz-3" class="quiz-container">
+                <div class="quiz-box">
+                    <p class="mb-10 font-bold text-4xl italic">“智慧试炼三：在1832年的战役中，盟友的态度发生了什么变化？”</p>
+                    <div class="flex gap-10">
+                        <button onclick="checkQuiz(3, 'back')" class="btn-quiz btn-true">倒戈相助英军</button>
+                        <button onclick="checkQuiz(3, 'still')" class="btn-quiz btn-false">继续全力支持多赛益</button>
+                    </div>
+                    <div id="feedback-3" class="feedback"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-40 py-24 bg-stone-900 text-stone-300 text-center">
+        <p class="text-4xl font-bold mb-6">马来西亚英雄史专题：南宁抗争篇</p>
+        <p class="text-2xl opacity-60">—— 牢记历史，捍卫主权 ——</p>
+    </footer>
+
+    <script>
+        // 教学控制
+        function unlockQuizzes() {
+            const containers = document.querySelectorAll('.quiz-container');
+            containers.forEach(el => el.classList.add('show'));
+            const unlockBtn = document.getElementById('master-unlock-btn');
+            unlockBtn.innerHTML = "✨ 试炼已开启 (可作答)";
+            unlockBtn.style.background = "#27AE60";
+            document.getElementById('quiz-1').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 评估逻辑
+        const correctAnswers = { 1: 'ke9', 2: '1/10', 3: 'back' };
+        const explanations = {
+            1: "解说：正确！多赛益是南宁的第九任 (Ke-9) 酋长。生于 1773 年。",
+            2: "解说：正确！英国人强制要求的 1/10 税收是引发战争的导火索。",
+            3: "解说：正确。由于林茂等盟友的倒戈，导致多赛益失去外援，南宁沦陷。"
+        };
+
+        function checkQuiz(id, choice) {
+            const fb = document.getElementById(`feedback-${id}`);
+            if (choice === correctAnswers[id]) {
+                fb.innerHTML = `<span>✓ 答对了！</span><br><div class="mt-4 text-2xl font-normal">${explanations[id]}</div>`;
+                fb.className = "feedback correct";
+            } else {
+                fb.innerHTML = `<span>✗ 答错了，请仔细听老师解说。</span><br><div class="mt-4 text-2xl font-normal">${explanations[id]}</div>`;
+                fb.className = "feedback wrong";
+            }
+        }
+
+        // 图表初始化
+        window.onload = function() {
+            // 税收比例图
+            const ctxTax = document.getElementById('taxChart').getContext('2d');
+            new Chart(ctxTax, {
+                type: 'pie',
+                data: {
+                    labels: ['英国税收 (1/10)', '南宁留存财富'],
+                    datasets: [{
+                        data: [10, 90],
+                        backgroundColor: ['#922B21', '#D4AC0D'],
+                        borderColor: '#FFF9F0',
+                        borderWidth: 8
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { color: '#1A3C34', font: { size: 28, weight: 'bold' }, padding: 40 } 
+                        }
+                    }
+                }
+            });
+
+            // 支援力度对比图
+            const ctxSupport = document.getElementById('supportChart').getContext('2d');
+            new Chart(ctxSupport, {
+                type: 'bar',
+                data: {
+                    labels: ['1831年战役', '1832年战役'],
+                    datasets: [
+                        {
+                            label: '盟友支援强度',
+                            data: [100, 5],
+                            backgroundColor: '#27AE60'
+                        },
+                        {
+                            label: '敌军/倒戈影响力',
+                            data: [20, 100],
+                            backgroundColor: '#C0392B'
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 120, ticks: { font: { size: 20 } } },
+                        x: { ticks: { font: { size: 24, weight: 'bold' } } }
+                    },
+                    plugins: {
+                        legend: { labels: { font: { size: 24 } } }
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
